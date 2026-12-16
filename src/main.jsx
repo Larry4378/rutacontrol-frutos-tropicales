@@ -700,11 +700,7 @@ function App() {
   };
   const remove = async (collection, recordOrId) => {
     const recordId = typeof recordOrId === 'object' ? recordOrId.id : recordOrId;
-    if (collection === 'vehicles') {
-      const plate = String(recordOrId.plate || '').trim().toUpperCase();
-      const typedPlate = prompt(`Protección contra eliminación accidental.\n\nPara eliminar el vehículo ${plate}, escribe su placa exactamente.`);
-      if (typedPlate?.trim().toUpperCase() !== plate) return alert('El vehículo no fue eliminado. La placa no coincide.');
-    } else if (!confirm('¿Eliminar este registro?')) return;
+    if (collection !== 'vehicles' && !confirm('¿Eliminar este registro?')) return;
     if (collection === 'vehicles') { const { error: deleteError } = await supabase.from('vehicles').delete().eq('id', recordId); if (deleteError) return alert(`No se pudo eliminar el vehículo: ${deleteError.message}`); }
     if (collection === 'maintenance') { const { error: deleteError } = await supabase.from('maintenance_records').delete().eq('id', recordId); if (deleteError) return alert(`No se pudo eliminar el mantenimiento: ${deleteError.message}`); }
     if (collection === 'fuels') { const { error: deleteError } = await supabase.from('fuel_records').delete().eq('id', recordId); if (deleteError) return alert(`No se pudo eliminar el comprobante: ${deleteError.message}`); }
@@ -1296,7 +1292,7 @@ function List({title,text,onAdd,hideAdd=false,children}) { return <section><div 
 const vehicleName=(data,vehicleId)=>data.vehicles.find(v=>v.id===vehicleId)?.plate || 'Vehículo eliminado';
 const vehicleTypeName=(data,vehicleId)=>{ const type=data.vehicles.find(v=>v.id===vehicleId)?.vehicle_type || 'Carro'; return type === 'Camioneta' ? 'Carro' : type; };
 const Actions=({onEdit,onDelete})=><><button className="edit" onClick={onEdit}>Editar</button><button className="delete" onClick={onDelete}>×</button></>;
-const VehicleActions=({onEdit,onDelete})=><><button className="edit" onClick={onEdit}>Editar</button><button className="delete" title="Solicita la placa antes de eliminar" onClick={onDelete}>Eliminar…</button></>;
+const VehicleActions=({onEdit,onDelete})=><><button className="edit" onClick={onEdit}>Editar</button><button className="delete" onClick={onDelete}>Eliminar</button></>;
 function Table({heads,children}) { return <div className="panel table-panel"><table><thead><tr>{heads.map(head=><th key={head}>{head}</th>)}</tr></thead><tbody>{children}</tbody></table></div>; }
 function Trips({data,drivers=[],profile,onEdit,onDelete}) {
   const [filters,setFilters]=useState({search:'',date:'',vehicleId:'',driver:'',status:''});
