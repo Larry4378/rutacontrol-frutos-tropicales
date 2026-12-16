@@ -1596,10 +1596,8 @@ function Vehicles({data,onEdit,onDelete}) { return <div className="vehicle-grid"
 function UsersPage({drivers,vehicles,onChanged}) {
   const [form,setForm]=useState({fullName:'',accessCode:'',pin:''});
   const [message,setMessage]=useState('');
-  const [confirmDeleting,setConfirmDeleting]=useState(false);
-  const [deleting,setDeleting]=useState(false);
   const request=async body=>{
-    setMessage(body.action==='delete'?'Eliminando acceso…':'Creando acceso…');
+    setMessage('Creando acceso…');
     try {
       const {data:{session}}=await supabase.auth.getSession();
       const response=await fetch('https://idwyvmhfyfsklykxmcdm.supabase.co/functions/v1/quick-taskmanage-drivers',{
@@ -1610,7 +1608,7 @@ function UsersPage({drivers,vehicles,onChanged}) {
       const result=await response.json().catch(()=>({}));
       if(!response.ok||result?.error){setMessage(result?.error||'No se pudo crear el acceso.');return null;}
       await onChanged();
-      setMessage(body.action==='delete'?'Acceso eliminado.':'Chofer creado correctamente. Entrega su código y PIN de forma privada.');
+      setMessage('Chofer creado correctamente. Entrega su código y PIN de forma privada.');
       return result;
     } catch {
       setMessage('No se pudo conectar con el servicio de usuarios. Intenta nuevamente.');
@@ -1625,19 +1623,7 @@ function UsersPage({drivers,vehicles,onChanged}) {
     return true;
   };
   const create=async event=>{event.preventDefault();const result=await request({action:'create',...form});if(result)setForm({fullName:'',accessCode:'',pin:''});};
-  const deleteDrivers=async()=>{
-    setDeleting(true);
-    let deleted=0;
-    for(const driver of drivers){
-      const result=await request({action:'delete',id:driver.id});
-      if(!result)break;
-      deleted++;
-    }
-    setDeleting(false);
-    setConfirmDeleting(false);
-    if(deleted===drivers.length)setMessage('Se eliminaron todos los accesos de chofer.');
-  };
-  return <section className="users-page"><div className="users-intro"><p className="eyebrow">ADMINISTRACIÓN</p><h2>Choferes y accesos</h2><p>Autoriza exactamente qué puede ver y usar cada chofer.</p></div><div className="grid-two"><form className="panel users-form" onSubmit={create}><h2>Nuevo chofer</h2><label>Nombre completo</label><input required value={form.fullName} onChange={event=>setForm({...form,fullName:event.target.value})}/><label>Código de acceso</label><input required value={form.accessCode} onChange={event=>setForm({...form,accessCode:event.target.value.toUpperCase()})} pattern="[A-Za-z0-9_-]{4,20}"/><label>PIN inicial de 6 números</label><input required value={form.pin} onChange={event=>setForm({...form,pin:event.target.value.replace(/\D/g,'').slice(0,6)})} inputMode="numeric" pattern="\d{6}"/><button className="primary">Crear acceso</button></form><article className="panel"><h2>Permisos</h2><p className="users-message">{message||'Los cambios se guardan para cada chofer.'}</p></article></div><section className="panel users-list"><h2>Choferes registrados</h2>{drivers.length>0&&<div className="form-actions">{confirmDeleting?<><p>Se eliminarán permanentemente los accesos de todos los choferes.</p><button type="button" className="delete" disabled={deleting} onClick={deleteDrivers}>Confirmar eliminación de todos</button><button type="button" className="secondary" disabled={deleting} onClick={()=>setConfirmDeleting(false)}>Cancelar</button></>:<button type="button" className="delete" onClick={()=>setConfirmDeleting(true)}>Eliminar todos los choferes</button>}</div>}{drivers.map(driver=><article className="driver-card" key={driver.id}><div className="driver-heading"><div><b>{driver.full_name}</b><small>{driver.access_code}</small></div><span className="driver-role">Chofer</span></div><Permissions driver={driver} vehicles={vehicles} onSave={savePermissions}/></article>)}</section></section>;
+  return <section className="users-page"><div className="users-intro"><p className="eyebrow">ADMINISTRACIÓN</p><h2>Choferes y accesos</h2><p>Autoriza exactamente qué puede ver y usar cada chofer.</p></div><div className="grid-two"><form className="panel users-form" onSubmit={create}><h2>Nuevo chofer</h2><label>Nombre completo</label><input required value={form.fullName} onChange={event=>setForm({...form,fullName:event.target.value})}/><label>Código de acceso</label><input required value={form.accessCode} onChange={event=>setForm({...form,accessCode:event.target.value.toUpperCase()})} pattern="[A-Za-z0-9_-]{4,20}"/><label>PIN inicial de 6 números</label><input required value={form.pin} onChange={event=>setForm({...form,pin:event.target.value.replace(/\D/g,'').slice(0,6)})} inputMode="numeric" pattern="\d{6}"/><button className="primary">Crear acceso</button></form><article className="panel"><h2>Permisos</h2><p className="users-message">{message||'Los cambios se guardan para cada chofer.'}</p></article></div><section className="panel users-list"><h2>Choferes registrados</h2>{drivers.map(driver=><article className="driver-card" key={driver.id}><div className="driver-heading"><div><b>{driver.full_name}</b><small>{driver.access_code}</small></div><span className="driver-role">Chofer</span></div><Permissions driver={driver} vehicles={vehicles} onSave={savePermissions}/></article>)}</section></section>;
 }
 function Permissions({driver,vehicles,onSave}) {
   const defaults={departure:true,arrival:true,trips:true,fuel:false,kpi:false};
