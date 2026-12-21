@@ -15,6 +15,7 @@ import './quick.css';
 import './sidebar.css';
 import './maintenance-clean.css';
 import './theme-3d.css';
+import { checkForAppUpdate, openAppUpdate } from './app-update.js';
 
 const empty = { vehicles: [], trips: [], maintenance: [], fuels: [], expenses: [] };
 const read = () => JSON.parse(localStorage.getItem('rutacontrol-react') || localStorage.getItem('rutacontrol-v2') || 'null') || empty;
@@ -2489,12 +2490,33 @@ function ArrivalSimple({ data, driverName = '', driverId = '', onClose, onSave }
   );
 }
 
-createRoot(document.getElementById('root')).render(<App />);
+function AppUpdateNotice() {
+  const [update, setUpdate] = useState(null);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const check = () => checkForAppUpdate().then(result => { if (active) setUpdate(result); });
+    check();
+    const onVisible = () => { if (document.visibilityState === 'visible') check(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { active = false; document.removeEventListener('visibilitychange', onVisible); };
+  }, []);
+  if (!update || hidden) return null;
+  return <div className="app-update-notice" role="alert">
+    <div className="app-update-text"><strong>Hay una nueva versión de la app</strong><span>{update.notes || 'Toca Actualizar para instalarla.'}</span></div>
+    <div className="app-update-actions">
+      <button type="button" className="app-update-later" onClick={() => setHidden(true)}>Luego</button>
+      <button type="button" className="app-update-button" onClick={() => openAppUpdate(update.apkUrl).catch(() => {})}>Actualizar</button>
+    </div>
+  </div>;
+}
+
+createRoot(document.getElementById('root')).render(<><App /><AppUpdateNotice /></>);
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
-    const workerVersion = 'v117';
+    const workerVersion = 'v118';
       const workerUrl = `./sw.js?v=${workerVersion}`;
       const previous = await navigator.serviceWorker.getRegistration('./');
       const needsReplacement = Boolean(previous && !previous.active?.scriptURL.includes(`v=${workerVersion}`));
