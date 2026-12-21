@@ -37,10 +37,12 @@ Tablas que usa la app: `vehicles`, `trips`, `evidence`, `maintenance_records`, `
 RPC: `list_active_trip_drivers`. Bucket de Storage: `vehicle-evidence`. Funciones auxiliares de RLS en el esquema `private` (`is_rutacontrol_admin`, `can_manage_assigned_maintenance`).
 
 Edge Functions (`supabase/functions`):
-- `driver-login` — inicio de sesión del chofer con código QR y PIN de 6 dígitos (crea la sesión con correo interno `@drivers.rutacontrol.local`).
-- `manage-drivers` — solo para el admin: crear choferes, activarlos o desactivarlos y restablecer el PIN.
+- `driver-login` — inicio de sesión del chofer con código y clave (DNI de 8 dígitos; acepta claves antiguas de 6) (crea la sesión con correo interno `@drivers.rutacontrol.local`).
+- `quick-taskmanage-drivers` — solo para el admin: crear choferes, activarlos o desactivarlos y restablecer la clave. (La carpeta se llamaba `manage-drivers`; se renombró al slug real que usa la app.)
 - `analyze-odometer` — lee fotos del odómetro y de comprobantes con Gemini. Secrets: `GEMINI_API_KEY`, `GEMINI_MODEL` y `GEMINI_TIMEOUT_MS`. La lógica de reintentos está en `retry.js`.
 - `trip-evidence/` — carpeta vacía.
+
+Ambas funciones de choferes se publican con `--no-verify-jwt` (así están en producción). `driver-login` y `quick-taskmanage-drivers` del repo coinciden con lo publicado desde el 2026-12-21. **`analyze-odometer` del repo NO coincide con la versión publicada**: antes de modificarla, descárgala con `npx supabase functions download analyze-odometer --use-api` y compárala.
 
 ⚠️ Las migraciones de `supabase/migrations` **no crean** las tablas base (`vehicles`, `trips`, `evidence`, `maintenance_records`, `fuel_records`, `profiles`): solo las modifican y les añaden políticas. Esas tablas se crearon fuera del repo.
 **El esquema real está en `supabase/schema.sql`**: tablas, índices, funciones, políticas RLS (incluidas las de storage) y buckets. Se generó el 2026-12-21 y es solo una referencia, no una migración. Revísalo antes de tocar la base de datos.
@@ -64,7 +66,8 @@ Cualquier cambio de base de datos debe ir como nueva migración `supabase/migrat
 - Mensajes de commit cortos y en español, en imperativo ("Permitir…", "Mostrar…", "Quitar…").
 
 ## Entorno local (Windows)
-- La carpeta está dentro de OneDrive. Conviene excluir `node_modules` y `.pnpm-store` de la sincronización, o mover el proyecto fuera de OneDrive.
+- El proyecto está en `C:\Proyectos\ODOMETRO`, fuera de OneDrive. Se movió el 2026-12-21 porque OneDrive llenaba la papelera con archivos de `node_modules` y `dist`. La copia antigua en OneDrive (`PROYECTOS-FTP\ODOMETRO`) ya no se usa.
+- `.tools/` (ignorada por git) contiene los JDK 17/21 y `build-android.ps1` que usaba Codex para compilar el APK.
 - Git está instalado en `C:\Program Files\Git`, Node.js 26 en `C:\Program Files\nodejs` y pnpm 12 de forma global con npm. Si una terminal abierta antes de la instalación no los encuentra, hay que abrir una nueva.
 - `pnpm install` termina con `ERR_PNPM_IGNORED_BUILDS` (sharp y tesseract.js) porque `pnpm-workspace.yaml` todavía tiene `allowBuilds` sin definir. Igual instala las dependencias, y las pruebas y el build funcionan. sharp solo lo usa `@capacitor/assets` para generar íconos.
 - La CLI de Supabase (v3) se usa con `npx supabase` (no está instalada de forma global). La sesión ya está iniciada en esta PC (`npx supabase login`).

@@ -1,0 +1,223 @@
+/*
+ * Tema 3D (prueba) — FTP-ODOMETRO
+ * Capa visual con relieve, luz y profundidad sobre los mismos colores verde/mango.
+ * Se carga al final: para quitarla basta con borrar su import en src/main.jsx.
+ */
+:root{
+  --d3-green-hi:#2aa46a;
+  --d3-green:#187b52;
+  --d3-green-lo:#0f5235;
+  --d3-green-edge:#0b4029;
+  --d3-surface-hi:#ffffff;
+  --d3-surface-lo:#f2f7ea;
+  --d3-edge:#d4e2c9;
+  --d3-shadow:0 1px 0 #ffffff inset,0 -3px 0 #e1ead8 inset,0 2px 3px #123c3114,0 12px 26px -10px #123c3152;
+  --d3-shadow-lift:0 1px 0 #ffffff inset,0 -3px 0 #e1ead8 inset,0 4px 6px #123c311a,0 20px 34px -12px #123c3166;
+  --d3-radius:18px;
+}
+
+/* ---------- Fondo con profundidad ---------- */
+body{
+  background:
+    radial-gradient(120% 60% at 100% 0%,#d3ebb9 0,transparent 55%),
+    radial-gradient(90% 50% at 0% 100%,#ece6a6 0,transparent 60%),
+    linear-gradient(180deg,#f6f9ef 0%,#e9f1df 100%);
+  background-attachment:fixed;
+}
+
+/* ---------- Encabezado / barra lateral ---------- */
+.sidebar{
+  background:
+    radial-gradient(140% 90% at 85% -10%,#ffffff1f 0,transparent 45%),
+    linear-gradient(160deg,#0f3429 0%,#17633c 58%,#6f9a2a 135%);
+  box-shadow:0 1px 0 #ffffff22 inset,0 14px 30px -14px #0b2a1fb0;
+}
+.brand-mark{
+  width:36px;height:36px;border-radius:12px;
+  background:radial-gradient(circle at 32% 28%,#fff3b0 0,#f3cd45 35%,#d59a18 100%);
+  color:#24461f;font-weight:800;
+  box-shadow:0 1px 0 #fff8 inset,0 -3px 0 #b07c10 inset,0 4px 0 #8e6410,0 8px 14px #00000040;
+  text-shadow:0 1px 0 #fff6;
+}
+.brand span:last-child{text-shadow:0 2px 0 #0b3324,0 6px 14px #00000040}
+.nav-link{transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
+.nav-link.active{
+  background:linear-gradient(180deg,#ffffff38,#ffffff14);
+  color:#fff;
+  box-shadow:0 1px 0 #ffffff55 inset,0 -2px 0 #00000026 inset,0 6px 12px -4px #00000059;
+}
+.nav-link:active{transform:translateY(1px) scale(.98)}
+
+@media(max-width:1100px){
+  .sidebar{border-radius:0 0 26px 26px;padding-bottom:12px!important}
+  .sidebar nav{gap:8px;padding:4px 2px 8px}
+  .nav-link{padding:10px 14px;border-radius:14px;background:#ffffff10;box-shadow:0 1px 0 #ffffff1f inset,0 3px 0 #0000002e}
+  .nav-link.active{box-shadow:0 1px 0 #ffffff66 inset,0 3px 0 #00000040,0 8px 14px -6px #00000066}
+}
+
+/* ---------- Títulos con relieve suave ---------- */
+h1{text-shadow:0 1px 0 #fff,0 3px 8px #123c3122}
+.eyebrow{letter-spacing:.12em}
+
+/* ---------- Tarjetas en relieve ---------- */
+.metric,.panel,.vehicle-card,.maintenance-card,.gps-location-card,.trip-filters,.empty-message,.users-intro,.kpi-flow-step,.fuel-receipt-card{
+  background:linear-gradient(180deg,var(--d3-surface-hi) 0%,var(--d3-surface-lo) 100%);
+  border:1px solid var(--d3-edge);
+  border-radius:var(--d3-radius);
+  box-shadow:var(--d3-shadow);
+}
+.vehicle-card,.maintenance-card,.metric{transition:transform .2s ease,box-shadow .2s ease}
+.vehicle-card:hover,.maintenance-card:hover,.metric:hover{transform:translateY(-3px);box-shadow:var(--d3-shadow-lift)}
+.metric-value{color:var(--d3-green-lo);text-shadow:0 1px 0 #fff,0 3px 6px #187b5226}
+.icon{
+  background:linear-gradient(180deg,#f2faee,#dcefd6);
+  box-shadow:0 1px 0 #fff inset,0 -2px 0 #c6dcbf inset,0 3px 6px #123c311f;
+}
+
+/* ---------- Botones en 3D (se hunden al presionar) ---------- */
+.primary{
+  background:linear-gradient(180deg,var(--d3-green-hi) 0%,var(--d3-green) 55%,var(--d3-green-lo) 100%);
+  border-radius:14px;
+  box-shadow:0 1px 0 #ffffff59 inset,0 4px 0 var(--d3-green-edge),0 10px 18px -6px #0f523599;
+  text-shadow:0 1px 0 #0b402966;
+  transition:transform .08s ease,box-shadow .08s ease,filter .15s ease;
+}
+.primary:hover{background:linear-gradient(180deg,#30b074 0%,#1a8558 55%,#11593a 100%)}
+.primary:active{transform:translateY(3px);box-shadow:0 1px 0 #ffffff40 inset,0 1px 0 var(--d3-green-edge),0 4px 8px -4px #0f523599}
+.secondary,.mobile-logout,.pwa-install-button,.gps-refresh-button,.gps-button,.photo-source label,.evidence-camera{
+  background:linear-gradient(180deg,#ffffff 0%,#eef4e6 100%);
+  border:1px solid #cfe0c2;
+  border-radius:12px;
+  box-shadow:0 1px 0 #fff inset,0 3px 0 #c9d9bd,0 8px 14px -8px #123c3140;
+  transition:transform .08s ease,box-shadow .08s ease;
+}
+.secondary:active,.mobile-logout:active,.pwa-install-button:active,.gps-refresh-button:active,.gps-button:active,.photo-source label:active,.evidence-camera:active{
+  transform:translateY(2px);box-shadow:0 1px 0 #fff inset,0 1px 0 #c9d9bd,0 3px 6px -4px #123c3140;
+}
+.danger-button{
+  border-radius:12px;
+  box-shadow:0 1px 0 #ffffff59 inset,0 3px 0 #7d2c25,0 8px 14px -8px #7d2c2599;
+}
+.danger-button:active{transform:translateY(2px);box-shadow:0 1px 0 #ffffff40 inset,0 1px 0 #7d2c25}
+button:disabled,.primary:disabled{transform:none!important;filter:grayscale(.35)}
+
+/* ---------- Campos "hundidos" ---------- */
+input,select,textarea{
+  border:1px solid #d3dfcc;
+  border-radius:12px;
+  background:linear-gradient(180deg,#f4f8ef 0%,#ffffff 60%);
+  box-shadow:inset 0 2px 4px #123c3117,inset 0 -1px 0 #ffffff;
+  transition:box-shadow .15s ease,border-color .15s ease;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:#5fb184;
+  box-shadow:inset 0 2px 4px #123c3112,0 0 0 4px #2aa46a2e;
+}
+input[type="checkbox"],input[type="radio"]{box-shadow:none;background:none}
+
+/* ---------- Acciones rápidas: Salida / Llegada como botones 3D ---------- */
+.mango-actions{
+  border:1px solid #e1ecc4;
+  border-radius:24px;
+  background:
+    radial-gradient(120% 120% at 100% 0%,#fff7d6 0,transparent 55%),
+    linear-gradient(180deg,#fffef6 0%,#eef7dc 100%);
+  box-shadow:var(--d3-shadow-lift);
+}
+.mango-buttons{gap:14px}
+.mango-button{
+  flex:1;
+  flex-direction:column;justify-content:center;text-align:center;gap:10px;
+  min-height:128px;padding:16px 10px 14px;
+  border-radius:20px;
+  background:linear-gradient(180deg,#ffffff 0%,#f3f9e8 100%);
+  border:1px solid #dbe9c6;
+  box-shadow:0 1px 0 #fff inset,0 -3px 0 #e3edd2 inset,0 6px 0 #cddfb7,0 16px 24px -10px #4d7a2a66;
+  transition:transform .1s ease,box-shadow .1s ease;
+}
+.mango-button b{font-size:17px;color:#21492c}
+.mango-button:active{transform:translateY(5px);box-shadow:0 1px 0 #fff inset,0 -2px 0 #e3edd2 inset,0 1px 0 #cddfb7,0 5px 10px -6px #4d7a2a66}
+.mango-fruit{
+  width:54px;height:64px;
+  background:
+    radial-gradient(circle at 34% 28%,#fffbe0 0,#fff1a0 10%,transparent 32%),
+    linear-gradient(135deg,#7cb033 0%,#f5ca36 45%,#f0901f 100%);
+  box-shadow:inset -10px -12px 14px #b85a1a40,inset 6px 6px 10px #ffffff55,0 12px 14px -6px #6b4b0e70;
+  animation:d3-float 3.2s ease-in-out infinite;
+}
+.mango-button.arrival .mango-fruit{animation-delay:-1.6s}
+.mango-button:hover .mango-fruit{transform:rotate(28deg) translateY(-4px) scale(1.04)}
+@media(max-width:700px){
+  .mango-actions{padding:18px 16px}
+  .mango-buttons{justify-content:stretch}
+}
+
+/* ---------- Mapa y tarjetas GPS ---------- */
+.route-map-shell,.gps-location-map{
+  border:4px solid #ffffff;
+  border-radius:22px;
+  box-shadow:0 0 0 1px #d4e2c9,0 3px 0 #cddcc2,0 18px 32px -14px #123c3170;
+}
+.route-map-status,.map-recenter-button,.tracking-badge{
+  box-shadow:0 1px 0 #fff inset,0 3px 0 #d3e0ca,0 10px 18px -8px #123c3170;
+}
+.route-live-dot{background:radial-gradient(circle at 35% 30%,#7ee0ac,#168556 70%)}
+
+/* ---------- Ventanas y encabezados de formulario ---------- */
+dialog{border-radius:22px;box-shadow:0 2px 0 #ffffff inset,0 30px 70px -18px #0b2a1fa6}
+.quick-departure-modal .modal-head,.maintenance-hero{
+  box-shadow:inset 0 1px 0 #ffffff40,inset 0 -4px 0 #00000026,0 10px 18px -10px #0b2a1f99;
+}
+.quick-departure-modal .modal-head:after,.hero-mango{
+  background:
+    radial-gradient(circle at 34% 28%,#fffbe0 0,transparent 30%),
+    linear-gradient(135deg,#78aa35,#f6cf37 48%,#ef8b25);
+  box-shadow:inset -9px -9px 12px #a3522844,0 10px 14px -6px #0a2a1a80;
+}
+.success-check{
+  background:radial-gradient(circle at 35% 30%,#ffffff,#d5efdc 60%,#b6e0c3);
+  box-shadow:0 1px 0 #fff inset,0 4px 0 #9ccfac,0 10px 18px -8px #15814c80;
+}
+
+/* ---------- Avisos e insignias ---------- */
+.badge,.driver-role,.maintenance-steps span{box-shadow:0 1px 0 #ffffffb3 inset,0 2px 0 #00000014}
+.maintenance-alert{border-radius:14px;box-shadow:0 1px 0 #ffffffb3 inset,0 3px 0 #0000000f,0 10px 16px -12px #123c3159}
+.maintenance-alert-icon{box-shadow:0 1px 0 #ffffff66 inset,0 2px 0 #00000033}
+
+/* ---------- Pantalla de acceso ---------- */
+.login-screen{perspective:1100px}
+.login-card{
+  border-radius:26px;
+  background:linear-gradient(180deg,#ffffff 0%,#f4f9ec 100%);
+  border:1px solid #ffffff;
+  box-shadow:0 2px 0 #ffffff inset,0 -4px 0 #dfe9d4 inset,0 8px 0 #c9dbb9,0 34px 60px -18px #06221599;
+  animation:d3-card-in .7s cubic-bezier(.2,.8,.2,1) both;
+}
+.login-fruit{
+  width:58px;height:58px;
+  background:radial-gradient(circle at 34% 28%,#fffbe0 0,#ffe37a 22%,#ffc336 55%,#e58e16 100%);
+  color:transparent;
+  box-shadow:inset -6px -8px 12px #b8641b55,0 6px 0 #c98417,0 14px 20px -6px #8a560c80;
+  animation:d3-float 3.2s ease-in-out infinite;
+}
+.splash-mango{
+  background:
+    radial-gradient(circle at 32% 26%,#fffbe0 0,transparent 30%),
+    linear-gradient(145deg,#ffe371,#ffc336 48%,#e58e16);
+  box-shadow:inset -10px -12px 16px #b8641b55,0 14px 20px -6px #062a1f80;
+}
+
+/* ---------- Tablas ---------- */
+.table-panel{overflow:auto}
+th{background:linear-gradient(180deg,#f8fbf3,#eef5e6);box-shadow:inset 0 -1px 0 #d4e2c9}
+
+/* ---------- Animaciones ---------- */
+@keyframes d3-float{0%,100%{transform:rotate(28deg) translateY(0)}50%{transform:rotate(28deg) translateY(-5px)}}
+.login-fruit{animation-name:d3-bob}
+@keyframes d3-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes d3-card-in{from{opacity:0;transform:rotateX(10deg) translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .mango-fruit,.login-fruit,.login-card{animation:none!important}
+  .vehicle-card:hover,.maintenance-card:hover,.metric:hover{transform:none}
+}
