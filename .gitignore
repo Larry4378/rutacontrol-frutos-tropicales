@@ -6,3 +6,4 @@ docx_render/
 *.log
 .env
 .env.*
+supabase/.temp/
