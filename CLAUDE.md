@@ -60,6 +60,14 @@ Cualquier cambio de base de datos debe ir como nueva migración `supabase/migrat
 - Cada push a `main` dispara `.github/workflows/deploy-pages.yml`: instala, ejecuta las pruebas, compila y publica en GitHub Pages.
 - **Al cambiar la app, incrementa `CACHE_NAME` en `public/sw.js`** (`rutacontrol-vNNN`) para que los celulares descarguen la versión nueva. Varios commits ("Forzar actualización…") existen solo para esto.
 
+## App Android (APK)
+- La app carga la web publicada (`server.url` en `capacitor.config.json`): **los cambios de pantallas llegan solos**, sin reinstalar. Sin internet muestra `public/offline.html`.
+- Lo nativo (ícono, permisos, `LocationTrackingService`, plugins Java) sí requiere un APK nuevo. Para publicarlo:
+  1. Sube `versionCode` y `versionName` en `android/app/build.gradle` y en `public/app-version.json` (una prueba verifica que coincidan).
+  2. `pnpm build`, `npx cap sync android` y `.tools\\build-android.ps1` (usa JDK 21 y el SDK de `.tools/android-sdk`; fija una carpeta temporal sin espacios porque si no Gradle falla con "Unable to establish loopback connection").
+  3. Crea un release de GitHub con el APK llamado `FTP-ODOMETRO.apk` y publica `main`. Al abrir la app, el plugin `AppUpdate` compara versiones y muestra el aviso "Hay una nueva versión".
+- Ícono: el diseño está en `resources/icon-gauge-3d.svg` (se combina en `icon-source.svg` e `icon-foreground.svg`). No dejes PNG en `mipmap-anydpi-v26`: ahí tienen prioridad y Android mostraría ese.
+
 ## Convenciones
 - Interfaz en español, pensada primero para el celular y con flujos cortos para choferes.
 - El administrador ve y gestiona todo; el chofer solo ve sus vehículos asignados y sus propios registros (lo controla RLS, no solo la interfaz).

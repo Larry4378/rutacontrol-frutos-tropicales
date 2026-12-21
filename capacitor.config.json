@@ -1,5 +1,9 @@
 {
   "appId": "com.frutostropicales.rutacontrol",
   "appName": "FTP-ODOMETRO",
-  "webDir": "dist"
+  "webDir": "dist",
+  "server": {
+    "url": "https://larry4378.github.io/rutacontrol-frutos-tropicales/",
+    "errorPath": "offline.html"
+  }
 }

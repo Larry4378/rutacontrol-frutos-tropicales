@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<!-- Ícono completo FTP-ODOMETRO (3D). Generado desde icon-gauge-3d.svg. -->
+<defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d3327"/>
+      <stop offset=".55" stop-color="#17633c"/>
+      <stop offset="1" stop-color="#5f8f27"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".3" cy=".2" r=".8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>
+      <stop offset=".6" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dial" cx=".5" cy=".42" r=".62">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".75" stop-color="#f1f7e6"/>
+      <stop offset="1" stop-color="#d7e7c4"/>
+    </radialGradient>
+    <linearGradient id="arc" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#2aa46a"/>
+      <stop offset=".55" stop-color="#ffd23f"/>
+      <stop offset="1" stop-color="#f08a1c"/>
+    </linearGradient>
+    <radialGradient id="mango" cx=".34" cy=".28" r=".85">
+      <stop offset="0" stop-color="#fff6c2"/>
+      <stop offset=".18" stop-color="#ffe066"/>
+      <stop offset=".55" stop-color="#ffb52e"/>
+      <stop offset="1" stop-color="#e2701a"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c8ec6a"/>
+      <stop offset="1" stop-color="#4f9a2c"/>
+    </linearGradient>
+    <linearGradient id="needle" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b8321f"/>
+      <stop offset="1" stop-color="#e8513a"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#04150f" flood-opacity=".45"/>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#5a2a06" flood-opacity=".35"/>
+    </filter>
+    <radialGradient id="mangoBlush" cx=".62" cy=".08" r=".62">
+      <stop offset="0" stop-color="#6fae2e" stop-opacity=".85"/>
+      <stop offset=".55" stop-color="#9cc63a" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#9cc63a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mangoRed" cx=".9" cy=".55" r=".5">
+      <stop offset="0" stop-color="#e0452a" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#e0452a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<rect width="1024" height="1024" fill="url(#glow)"/>
+<g transform="translate(512 512) scale(1.22) translate(-512 -512)">
+<!-- Odómetro 3D de FTP-ODOMETRO (centrado en 512,512). Lo incluyen icon-source.svg e icon-foreground.svg. -->
+<defs>
+  <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset=".35" stop-color="#d9e2dc"/>
+    <stop offset=".7" stop-color="#7d8f85"/>
+    <stop offset="1" stop-color="#3f5248"/>
+  </linearGradient>
+  <linearGradient id="bezelInner" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2f4a3c"/>
+    <stop offset="1" stop-color="#cfd9d2"/>
+  </linearGradient>
+  <radialGradient id="face" cx=".5" cy=".35" r=".7">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset=".6" stop-color="#eef5e4"/>
+    <stop offset="1" stop-color="#bccfb0"/>
+  </radialGradient>
+  <radialGradient id="faceShade" cx=".5" cy=".5" r=".5">
+    <stop offset=".78" stop-color="#0b2a1c" stop-opacity="0"/>
+    <stop offset="1" stop-color="#0b2a1c" stop-opacity=".38"/>
+  </radialGradient>
+  <linearGradient id="arc3d" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0" stop-color="#1f9a5c"/>
+    <stop offset=".5" stop-color="#ffd23f"/>
+    <stop offset="1" stop-color="#f06a12"/>
+  </linearGradient>
+  <radialGradient id="mango3d" cx=".32" cy=".26" r=".9">
+    <stop offset="0" stop-color="#fff8d0"/>
+    <stop offset=".14" stop-color="#ffe36a"/>
+    <stop offset=".5" stop-color="#ffaa22"/>
+    <stop offset=".85" stop-color="#e0560f"/>
+    <stop offset="1" stop-color="#a8360a"/>
+  </radialGradient>
+  <radialGradient id="mangoGreen" cx=".7" cy=".05" r=".6">
+    <stop offset="0" stop-color="#5f9e22" stop-opacity=".9"/>
+    <stop offset=".6" stop-color="#9cc63a" stop-opacity=".3"/>
+    <stop offset="1" stop-color="#9cc63a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="leaf3d" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#d9f57a"/>
+    <stop offset=".5" stop-color="#7cc23a"/>
+    <stop offset="1" stop-color="#2f7a1f"/>
+  </linearGradient>
+  <linearGradient id="needleLight" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ff7a5c"/>
+    <stop offset="1" stop-color="#e0381f"/>
+  </linearGradient>
+  <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2e6a50"/>
+    <stop offset=".5" stop-color="#123f2e"/>
+    <stop offset="1" stop-color="#0a2b1f"/>
+  </linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".75"/>
+    <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="drop" x="-30%" y="-30%" width="160%" height="170%">
+    <feDropShadow dx="0" dy="34" stdDeviation="30" flood-color="#021009" flood-opacity=".6"/>
+  </filter>
+  <filter id="dropSm" x="-30%" y="-30%" width="160%" height="170%">
+    <feDropShadow dx="6" dy="16" stdDeviation="12" flood-color="#3a1a04" flood-opacity=".45"/>
+  </filter>
+  <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+
+<!-- Bisel metálico -->
+<g filter="url(#drop)">
+  <circle cx="512" cy="512" r="340" fill="url(#bezel)"/>
+</g>
+<circle cx="512" cy="512" r="312" fill="url(#bezelInner)"/>
+<circle cx="512" cy="512" r="300" fill="url(#face)"/>
+<circle cx="512" cy="512" r="300" fill="url(#faceShade)"/>
+
+<!-- Arco de colores con relieve -->
+<path d="M 337 687 A 248 248 0 1 1 687 687" fill="none" stroke="#9fb39a" stroke-width="44" stroke-linecap="round" transform="translate(0 6)" opacity=".55"/>
+<path d="M 337 687 A 248 248 0 1 1 687 687" fill="none" stroke="url(#arc3d)" stroke-width="40" stroke-linecap="round"/>
+<path d="M 337 687 A 248 248 0 1 1 687 687" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="10" stroke-linecap="round" transform="translate(0 -10) scale(1)"/>
+
+<!-- Marcas -->
+<g stroke="#1d3f2a" stroke-width="12" stroke-linecap="round">
+  <line x1="512" y1="300" x2="512" y2="336"/>
+  <line x1="362" y1="362" x2="388" y2="388"/>
+  <line x1="662" y1="362" x2="636" y2="388"/>
+  <line x1="300" y1="512" x2="336" y2="512"/>
+  <line x1="724" y1="512" x2="688" y2="512"/>
+</g>
+
+<!-- Aguja 3D -->
+<g filter="url(#dropSm)">
+  <path d="M 512 528 L 704 390 L 532 556 Z" fill="url(#needleLight)"/>
+  <path d="M 512 528 L 704 390 L 500 510 Z" fill="#ff9a80"/>
+</g>
+
+<!-- Sombra del mango sobre la esfera -->
+<ellipse cx="530" cy="640" rx="118" ry="30" fill="#0b2a1c" opacity=".35" filter="url(#blur)"/>
+
+<!-- Mango 3D -->
+<g filter="url(#dropSm)">
+  <path d="M 520 418 C 616 404 676 494 660 586 C 646 664 576 708 504 698 C 432 688 388 636 398 578 C 406 532 440 516 452 482 C 464 444 482 424 520 418 Z" fill="url(#mango3d)"/>
+  <path d="M 520 418 C 616 404 676 494 660 586 C 646 664 576 708 504 698 C 432 688 388 636 398 578 C 406 532 440 516 452 482 C 464 444 482 424 520 418 Z" fill="url(#mangoGreen)"/>
+</g>
+<ellipse cx="490" cy="486" rx="42" ry="26" fill="#ffffff" fill-opacity=".8" transform="rotate(-32 490 486)"/>
+<ellipse cx="470" cy="520" rx="10" ry="7" fill="#ffffff" fill-opacity=".7"/>
+<path d="M 424 600 C 434 650 468 680 512 686" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="10" stroke-linecap="round"/>
+
+<!-- Tallo y hoja -->
+<path d="M 516 424 C 514 402 520 388 534 376" fill="none" stroke="#5a3a12" stroke-width="12" stroke-linecap="round"/>
+<g filter="url(#dropSm)">
+  <path d="M 508 420 C 476 360 410 342 350 356 C 374 410 436 438 508 420 Z" fill="url(#leaf3d)"/>
+</g>
+<path d="M 500 414 C 458 388 414 370 362 358" fill="none" stroke="#2c6a1a" stroke-width="6" stroke-linecap="round" stroke-opacity=".6"/>
+
+<!-- Placa KM con relieve -->
+<g filter="url(#dropSm)">
+  <rect x="408" y="726" width="208" height="70" rx="18" fill="url(#plate)"/>
+</g>
+<rect x="414" y="730" width="196" height="22" rx="11" fill="#ffffff" fill-opacity=".14"/>
+<text x="512" y="776" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="42" letter-spacing="6" fill="#ffd23f">KM</text>
+
+<!-- Reflejo del vidrio -->
+<path d="M 268 470 A 250 250 0 0 1 756 470 C 680 400 344 400 268 470 Z" fill="url(#glass)" opacity=".55"/>
+
+</g>
+</svg>
