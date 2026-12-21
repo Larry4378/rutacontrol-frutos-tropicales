@@ -221,3 +221,24 @@ th{background:linear-gradient(180deg,#f8fbf3,#eef5e6);box-shadow:inset 0 -1px 0 
   .mango-fruit,.login-fruit,.login-card{animation:none!important}
   .vehicle-card:hover,.maintenance-card:hover,.metric:hover{transform:none}
 }
+
+/* ---------- Mapa de flota (administrador) ---------- */
+.fleet-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.fleet-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--d3-edge);border-radius:16px;background:linear-gradient(180deg,#fff,#f3f8ec);box-shadow:0 1px 0 #fff inset,0 3px 0 #d6e3cb,0 10px 16px -12px #123c3159}
+.fleet-focus{flex:1;display:flex;align-items:center;gap:11px;min-width:0;padding:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.fleet-focus:disabled{cursor:default;opacity:.7}
+.fleet-text{display:grid;gap:2px;min-width:0}
+.fleet-text b{font:700 15px Outfit,sans-serif;letter-spacing:.04em;color:#1f4a2d}
+.fleet-text small{color:#5f7264;font-size:12px}
+.fleet-item a{flex:none;padding:7px 10px;border-radius:10px;background:#eef6fb;color:#1477ad;font:700 12px "DM Sans",sans-serif;text-decoration:none;box-shadow:0 2px 0 #cfe2ee}
+.fleet-dot{flex:none;width:12px;height:12px;border-radius:50%;background:#b8c2bb;box-shadow:0 0 0 4px #b8c2bb33}
+.fleet-item.live .fleet-dot{background:radial-gradient(circle at 35% 30%,#7ee0ac,#168556 70%);animation:route-pulse 1.7s infinite}
+.fleet-item.stale .fleet-text small{color:#a35d12}
+.fleet-plate-label{padding:3px 8px;border:0;border-radius:8px;background:#123c31;color:#fff;font:700 11px "DM Sans",sans-serif;letter-spacing:.05em;box-shadow:0 3px 8px #0b2a1f66}
+.fleet-plate-label:before{border-top-color:#123c31!important}
+.vehicle-map-pin.stale{filter:grayscale(.85);opacity:.8}
+@media (prefers-reduced-motion:reduce){.fleet-item.live .fleet-dot{animation:none}}
+.fleet-map .section-head .gps-refresh-button{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+/* El mapa interno debe medir lo mismo que su marco para que "Ver todos" encuadre bien. */
+.fleet-map .gps-location-map,.fleet-map .gps-location-map .route-map{height:360px!important;min-height:360px!important}
+@media(max-width:700px){.fleet-map .gps-location-map,.fleet-map .gps-location-map .route-map{height:320px!important;min-height:320px!important}}
