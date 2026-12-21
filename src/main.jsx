@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createWorker } from 'tesseract.js';
 import L from 'leaflet';
 import { supabase, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './supabase';
-import { GPS_TRACKING_MAX_ACCURACY_METERS, formatGpsCoordinates, getPreciseGpsPosition, googleMapsLocationUrl, gpsDistanceMeters, isGpsPointFresh, reverseGeocodeGpsAddress, shouldKeepGpsPoint, stabilizeGpsPoint, stabilizeLiveGpsRow } from './gps.js';
+import { GPS_TRACKING_MAX_ACCURACY_METERS, gpsPointFromLiveRow, formatGpsCoordinates, getPreciseGpsPosition, googleMapsLocationUrl, gpsDistanceMeters, isGpsPointFresh, reverseGeocodeGpsAddress, shouldKeepGpsPoint, stabilizeGpsPoint, stabilizeLiveGpsRow } from './gps.js';
 import { addNativeLocationListener, getNativeLocationStatus, isNativeAndroidLocation, startNativeLocationTracking, stopNativeLocationTracking } from './native-location.js';
 import { arrivalSubmissionError, isPositiveKilometer, normalizeKilometerInput } from './odometer-form.js';
 import { buildKpiWeeklyExportXlsx, buildTripExportRows, buildTripExportXlsx } from './trip-export.js';
@@ -870,7 +870,161 @@ function Dashboard({ data, profile, driverPreview, permissions, assignmentReady,
 // seguimiento que publica y recibe las ubicaciones del recorrido, evitando
 // dos mapas con posiciones distintas para el mismo vehículo.
 function GpsLocationCard({ data, profile, driverPreview, onUpdate }) {
+  // El administrador ve toda la flota en ruta; el chofer (y la vista de chofer) solo su recorrido.
+  if (profile?.role === 'admin' && !driverPreview) return <FleetMap data={data} />;
   return <RouteMap data={data} profile={profile} driverPreview={driverPreview} onUpdate={onUpdate} gpsPresentation />;
+}
+
+// Mapa de flota del administrador: un marcador por cada vehículo en ruta,
+// actualizado por Realtime con una consulta de respaldo cada 5 s.
+function FleetMap({ data }) {
+  const openTrips = data.trips.filter(isTripOpen);
+  const tripIds = openTrips.map(trip => trip.id).sort().join(',');
+  const mapNode = useRef(null);
+  const map = useRef(null);
+  const markers = useRef(new Map());
+  const manualMapView = useRef(false);
+  const automaticMapMove = useRef(false);
+  const fittedIds = useRef('');
+  const [livePoints, setLivePoints] = useState({});
+  const [, setClock] = useState(0);
+
+  const acceptRow = row => {
+    if (!row?.trip_id) return;
+    setLivePoints(previous => {
+      const point = gpsPointFromLiveRow(row);
+      if (!point) return previous;
+      const current = previous[row.trip_id];
+      if (current && Number(current.timestamp) >= Number(point.timestamp)) return previous;
+      return { ...previous, [row.trip_id]: point };
+    });
+  };
+
+  useEffect(() => {
+    if (!mapNode.current || map.current) return;
+    map.current = L.map(mapNode.current, { zoomControl: false, attributionControl: false }).setView([-5.1945, -80.6328], 11);
+    const markManualView = () => { if (!automaticMapMove.current) manualMapView.current = true; };
+    const refreshMapSize = () => map.current?.invalidateSize({ pan: false });
+    map.current.on('dragstart', markManualView);
+    map.current.on('zoomstart', markManualView);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19, maxZoom: 20 }).on('load', refreshMapSize).addTo(map.current);
+    L.control.zoom({ position: 'bottomright' }).addTo(map.current);
+    L.control.attribution({ position: 'bottomleft', prefix: '© OpenStreetMap' }).addTo(map.current);
+    const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(refreshMapSize) : null;
+    resizeObserver?.observe(mapNode.current);
+    const timers = [80, 250, 600].map(delay => window.setTimeout(refreshMapSize, delay));
+    return () => {
+      resizeObserver?.disconnect();
+      timers.forEach(timer => window.clearTimeout(timer));
+      markers.current.forEach(marker => marker.remove());
+      markers.current.clear();
+      map.current?.remove();
+      map.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!tripIds) return;
+    let mounted = true;
+    const ids = tripIds.split(',');
+    const loadLatest = async () => {
+      const { data: rows, error: liveError } = await supabase
+        .from('trip_live_locations')
+        .select('trip_id,latitude,longitude,accuracy,speed,heading,captured_at,updated_at')
+        .in('trip_id', ids);
+      if (!liveError && mounted) (rows || []).forEach(acceptRow);
+    };
+    loadLatest();
+    const channel = supabase
+      .channel(`fleet-live-${ids.length}-${ids[0]}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_live_locations' }, payload => { if (mounted && ids.includes(payload.new?.trip_id)) acceptRow(payload.new); })
+      .subscribe();
+    const fallback = window.setInterval(loadLatest, 5000);
+    return () => { mounted = false; window.clearInterval(fallback); supabase.removeChannel(channel); };
+  }, [tripIds]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(value => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const positionOf = trip => livePoints[trip.id] || trip.routePoints?.at(-1) || null;
+
+  const fitAll = () => {
+    const points = openTrips.map(positionOf).filter(Boolean).map(point => [Number(point.lat), Number(point.lng)]);
+    if (!map.current || !points.length) return;
+    // El mapa puede medir 0 px al montarse: recalcula su tamaño antes de encuadrar.
+    map.current.invalidateSize({ pan: false });
+    manualMapView.current = false;
+    automaticMapMove.current = true;
+    if (points.length === 1) map.current.setView(points[0], 16, { animate: true });
+    else map.current.fitBounds(points, { paddingTopLeft: [50, 70], paddingBottomRight: [50, 40], maxZoom: 16, animate: true });
+    window.setTimeout(() => { automaticMapMove.current = false; }, 900);
+  };
+
+  const focusTrip = trip => {
+    const point = positionOf(trip);
+    if (!point || !map.current) return;
+    manualMapView.current = true;
+    map.current.flyTo([Number(point.lat), Number(point.lng)], 17, { animate: true, duration: .6 });
+    markers.current.get(trip.id)?.openTooltip();
+  };
+
+  useEffect(() => {
+    if (!map.current) return;
+    const visible = new Set();
+    openTrips.forEach(trip => {
+      const point = positionOf(trip);
+      if (!point) return;
+      visible.add(trip.id);
+      const vehicle = data.vehicles.find(item => item.id === trip.vehicleId);
+      const symbol = String(vehicle?.vehicle_type || '').toLowerCase().includes('moto') ? '🏍️' : '🚗';
+      const stale = !isGpsPointFresh(point);
+      const icon = L.divIcon({ className: 'moving-vehicle-icon', html: `<span class="vehicle-map-pin${stale ? ' stale' : ''}" title="${vehicleName(data, trip.vehicleId)}"><i>${symbol}</i></span>`, iconSize: [48, 48], iconAnchor: [24, 24] });
+      const position = [Number(point.lat), Number(point.lng)];
+      const existing = markers.current.get(trip.id);
+      if (existing) { existing.setLatLng(position); existing.setIcon(icon); }
+      else markers.current.set(trip.id, L.marker(position, { icon }).bindTooltip(vehicleName(data, trip.vehicleId), { permanent: true, direction: 'top', offset: [0, -26], className: 'fleet-plate-label' }).addTo(map.current));
+    });
+    markers.current.forEach((marker, id) => { if (!visible.has(id)) { marker.remove(); markers.current.delete(id); } });
+    const idsWithPosition = [...visible].sort().join(',');
+    if (idsWithPosition && idsWithPosition !== fittedIds.current && !manualMapView.current) {
+      fittedIds.current = idsWithPosition;
+      fitAll();
+      window.setTimeout(() => { if (!manualMapView.current) fitAll(); }, 400);
+    }
+  }, [livePoints, tripIds, data.trips, data.vehicles]);
+
+  const secondsAgo = point => Math.max(0, Math.round((Date.now() - Number(point?.timestamp || Date.parse(point?.at || ''))) / 1000));
+  const ageText = point => {
+    if (!point) return 'Sin señal GPS todavía';
+    const seconds = secondsAgo(point);
+    if (!Number.isFinite(seconds)) return 'Sin señal GPS todavía';
+    if (seconds < 60) return `Hace ${seconds} s`;
+    if (seconds < 3600) return `Hace ${Math.floor(seconds / 60)} min`;
+    return `Hace ${Math.floor(seconds / 3600)} h`;
+  };
+
+  return <section className={`route-section route-navigation gps-location-card gps-live-map-card fleet-map ${openTrips.length ? 'has-active-trip' : 'no-active-trip'}`}>
+    <div className="section-head route-section-title gps-location-head">
+      <div><p className="eyebrow">SEGUIMIENTO DE FLOTA</p><h2>⌖ Vehículos en ruta</h2><p>{openTrips.length ? `${openTrips.length} ${openTrips.length === 1 ? 'vehículo en ruta' : 'vehículos en ruta'} · se actualiza en tiempo real.` : 'No hay vehículos en ruta en este momento.'}</p></div>
+      <div className="gps-map-actions">{openTrips.length > 0 && <span className="tracking-badge">● {openTrips.filter(trip => { const point = positionOf(trip); return point && isGpsPointFresh(point); }).length} de {openTrips.length} en vivo</span>}<button type="button" className="gps-refresh-button" onClick={fitAll}>⤢ Ver todos</button></div>
+    </div>
+    <div className="route-map-shell gps-location-map"><div ref={mapNode} className="route-map" aria-label="Mapa de vehículos en ruta" /></div>
+    {openTrips.length > 0 && <ul className="fleet-list">{openTrips.map(trip => {
+      const point = positionOf(trip);
+      const fresh = point && isGpsPointFresh(point);
+      const mapsUrl = googleMapsLocationUrl(point);
+      return <li key={trip.id} className={`fleet-item ${fresh ? 'live' : 'stale'}`}>
+        <button type="button" className="fleet-focus" onClick={() => focusTrip(trip)} disabled={!point}>
+          <span className="fleet-dot" aria-hidden="true" />
+          <span className="fleet-text"><b>{vehicleName(data, trip.vehicleId)}</b><small>{fresh ? `En vivo · ${ageText(point)}` : ageText(point)}{point?.accuracy ? ` · ±${point.accuracy} m` : ''}</small></span>
+        </button>
+        {mapsUrl && <a href={mapsUrl} target="_blank" rel="noreferrer">Maps ↗</a>}
+      </li>;
+    })}</ul>}
+    {!openTrips.length && <p className="route-note">Cuando un chofer registre una salida, su vehículo aparecerá aquí.</p>}
+  </section>;
 }
 
 function MaintenanceAlerts({data, profile, driverPreview, onGo}) {
@@ -2340,7 +2494,7 @@ createRoot(document.getElementById('root')).render(<App />);
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
-    const workerVersion = 'v116';
+    const workerVersion = 'v117';
       const workerUrl = `./sw.js?v=${workerVersion}`;
       const previous = await navigator.serviceWorker.getRegistration('./');
       const needsReplacement = Boolean(previous && !previous.active?.scriptURL.includes(`v=${workerVersion}`));

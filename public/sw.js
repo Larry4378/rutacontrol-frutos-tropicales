@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rutacontrol-v116';
+const CACHE_NAME = 'rutacontrol-v117';
 const APP_SHELL = ['./', './index.html'];
 
 self.addEventListener('install', event => {
