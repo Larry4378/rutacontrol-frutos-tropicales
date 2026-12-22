@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createWorker } from 'tesseract.js';
 import L from 'leaflet';
 import { supabase, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './supabase';
-import { GPS_TRACKING_MAX_ACCURACY_METERS, gpsPointFromLiveRow, formatGpsCoordinates, getPreciseGpsPosition, googleMapsLocationUrl, gpsDistanceMeters, isGpsPointFresh, reverseGeocodeGpsAddress, shouldKeepGpsPoint, stabilizeGpsPoint, stabilizeLiveGpsRow } from './gps.js';
+import { GPS_TRACKING_MAX_ACCURACY_METERS, gpsPointFromLiveRow, formatGpsCoordinates, getPreciseGpsPosition, googleMapsLocationUrl, gpsDistanceMeters, isGpsPointFresh, encodePlusCode, reverseGeocodeGpsAddress, shouldKeepGpsPoint, withPlusCode, stabilizeGpsPoint, stabilizeLiveGpsRow } from './gps.js';
 import { addNativeLocationListener, getNativeLocationStatus, isNativeAndroidLocation, startNativeLocationTracking, stopNativeLocationTracking } from './native-location.js';
 import { arrivalSubmissionError, isPositiveKilometer, normalizeKilometerInput } from './odometer-form.js';
 import { buildKpiWeeklyExportXlsx, buildTripExportRows, buildTripExportXlsx } from './trip-export.js';
@@ -2169,10 +2169,37 @@ function PhotoSource({ onChange, onStored, accept = 'image/*', withCamera = true
 function GpsLocationReference({ point }) {
   const url = googleMapsLocationUrl(point);
   if (!url) return null;
+  const plusCode = encodePlusCode(point.lat, point.lng);
   return <div className="gps-location-reference">
+    <GpsPinMap point={point} />
     <small className="gps-coordinate-note">Punto GPS exacto: {formatGpsCoordinates(point)}</small>
+    {plusCode && <small className="gps-plus-code">Código de ubicación (Google): <b>{plusCode}</b></small>}
     <a className="gps-map-link" href={url} target="_blank" rel="noreferrer">Ver en Google Maps ↗</a>
   </div>;
+}
+
+// Mapa pequeño con un pin en el punto GPS del formulario (OpenStreetMap, sin costo).
+function GpsPinMap({ point }) {
+  const element = useRef(null);
+  const map = useRef(null);
+  const marker = useRef(null);
+  const lat = Number(point?.lat);
+  const lng = Number(point?.lng);
+  const accuracy = Number(point?.accuracy);
+  useEffect(() => {
+    if (!element.current || !Number.isFinite(lat) || !Number.isFinite(lng)) return undefined;
+    if (!map.current) {
+      map.current = L.map(element.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, tap: false });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxNativeZoom: 19, maxZoom: 20 }).addTo(map.current);
+      marker.current = L.marker([lat, lng], { icon: L.divIcon({ className: 'gps-pin-icon', html: '<span></span>', iconSize: [30, 40], iconAnchor: [15, 38] }) }).addTo(map.current);
+    }
+    marker.current.setLatLng([lat, lng]);
+    map.current.setView([lat, lng], Number.isFinite(accuracy) && accuracy > 60 ? 16 : 17);
+    const timer = window.setTimeout(() => map.current?.invalidateSize({ pan: false }), 200);
+    return () => window.clearTimeout(timer);
+  }, [lat, lng, accuracy]);
+  useEffect(() => () => { map.current?.remove(); map.current = null; marker.current = null; }, []);
+  return <div ref={element} className="gps-pin-map" role="img" aria-label="Mapa con la ubicación GPS registrada" />;
 }
 
 function DepartureGpsRequired({ data, drivers = [], driverName = '', driverId = '', assignedVehicleId = '', assignedVehicleLabel = '', onClose, onSave }) {
@@ -2249,6 +2276,7 @@ function DepartureGpsRequired({ data, drivers = [], driverName = '', driverId = 
       setGpsLoading(false);
       setStatus('Ubicación GPS registrada. Buscando la dirección…');
       try { origin = await reverseGeocodeGpsAddress(latitude, longitude, origin); } catch {}
+      origin = withPlusCode(origin, latitude, longitude);
       change('origin', origin);
       setStatus(`Origen GPS registrado con precisión aproximada de ${Math.round(accuracy)} m.`);
     }).catch(error => {
@@ -2284,7 +2312,7 @@ function DepartureGpsRequired({ data, drivers = [], driverName = '', driverId = 
     if (!isPositiveKilometer(form.startKm)) return alert('Escribe manualmente un kilometraje de salida válido.');
     onSave({ ...form, id: id(), departureTime: now(), status: 'En ruta' });
   };
-  return <><dialog open className="quick-departure-modal"><form className="departure-form" onSubmit={submit}><div className="modal-head"><div><p className="eyebrow">SALIDA</p><h2>Registrar salida rápida</h2></div><button type="button" className="close" onClick={onClose}>×</button></div><p className="live-clock">Hora actual: <b>{clock}</b></p>{pendingTrip ? <><p className="empty-message">Ya tienes una salida pendiente con <b>{vehicleName(data, pendingTrip.vehicleId)}</b>. Registra primero tu llegada para iniciar otro recorrido.</p><div className="form-actions"><button type="button" className="primary" onClick={onClose}>Entendido</button></div></> : <>{status && <p className="ocr-status" aria-live="polite">{status}</p>}<div className="form-grid"><div className="field full"><label>Vehículo asignado</label><select required value={form.vehicleId || ''} onChange={event => change('vehicleId', event.target.value)}>{assignedVehicleId && <option value={assignedVehicleId}>{assignedLabel || 'Vehículo asignado'}</option>}{!assignedVehicleId && <option value="">Seleccionar vehículo</option>}{data.vehicles.filter(vehicle => String(vehicle.id) !== String(assignedVehicleId)).map(vehicle => <option key={vehicle.id} value={vehicle.id}>{vehicleLabel(vehicle)}</option>)}</select><small className="field-help">Tu vehículo aparece por defecto. Cámbialo solo si ese día utilizas otra movilidad.</small></div><div className="field"><label>Fecha</label><input required type="date" min={dateDaysAgo(2)} max={today()} value={form.departureDate} onChange={event => change('departureDate', event.target.value)} /></div><div className="field"><label>Hora</label><input type="time" step="1" value={form.departureTime} readOnly /></div><div className="field"><label>Conductor asignado</label><select required value={form.driverProfileId || ''} onChange={event => selectDriver(event.target.value)}><option value="">Seleccionar conductor</option>{drivers.map(driver => <option key={driver.id} value={driver.id}>{driver.full_name}</option>)}</select><small className="field-help">Tu usuario aparece por defecto. Selecciona otro conductor solo cuando corresponda.</small></div><div className="field"><label>Origen detectado por GPS</label><input required value={form.origin || ''} readOnly placeholder={gpsLoading ? 'Obteniendo GPS…' : 'GPS no disponible'} /></div><div className="field full"><label>Foto del odómetro de salida</label><PhotoSource onChange={event => ocr(event.target.files?.[0])} onStored={storeDeparturePhoto} showPreview /></div><div className="field full"><label>Kilometraje de salida</label><input required type="text" inputMode="decimal" pattern="\d+(?:\.\d+)?" value={form.startKm || ''} onChange={event => change('startKm', normalizeKilometerInput(event.target.value))} placeholder="Escribe el kilometraje que muestra el tablero" /><small className="field-help">La foto es obligatoria y podrás revisarla aquí. Después escribe manualmente el kilometraje que aparece en el tablero.</small></div></div><div className="form-actions"><button type="button" className="secondary" onClick={onClose}>Cancelar</button><button className="primary" disabled={!gpsReady || !photoSelected || !form.driverProfileId || !isPositiveKilometer(form.startKm)}>Confirmar salida</button></div></>}</form></dialog>{!pendingTrip && <EvidenceInjector />}</>;
+  return <><dialog open className="quick-departure-modal"><form className="departure-form" onSubmit={submit}><div className="modal-head"><div><p className="eyebrow">SALIDA</p><h2>Registrar salida rápida</h2></div><button type="button" className="close" onClick={onClose}>×</button></div><p className="live-clock">Hora actual: <b>{clock}</b></p>{pendingTrip ? <><p className="empty-message">Ya tienes una salida pendiente con <b>{vehicleName(data, pendingTrip.vehicleId)}</b>. Registra primero tu llegada para iniciar otro recorrido.</p><div className="form-actions"><button type="button" className="primary" onClick={onClose}>Entendido</button></div></> : <>{status && <p className="ocr-status" aria-live="polite">{status}</p>}<div className="form-grid"><div className="field full"><label>Vehículo asignado</label><select required value={form.vehicleId || ''} onChange={event => change('vehicleId', event.target.value)}>{assignedVehicleId && <option value={assignedVehicleId}>{assignedLabel || 'Vehículo asignado'}</option>}{!assignedVehicleId && <option value="">Seleccionar vehículo</option>}{data.vehicles.filter(vehicle => String(vehicle.id) !== String(assignedVehicleId)).map(vehicle => <option key={vehicle.id} value={vehicle.id}>{vehicleLabel(vehicle)}</option>)}</select><small className="field-help">Tu vehículo aparece por defecto. Cámbialo solo si ese día utilizas otra movilidad.</small></div><div className="field"><label>Fecha</label><input required type="date" min={dateDaysAgo(2)} max={today()} value={form.departureDate} onChange={event => change('departureDate', event.target.value)} /></div><div className="field"><label>Hora</label><input type="time" step="1" value={form.departureTime} readOnly /></div><div className="field"><label>Conductor asignado</label><select required value={form.driverProfileId || ''} onChange={event => selectDriver(event.target.value)}><option value="">Seleccionar conductor</option>{drivers.map(driver => <option key={driver.id} value={driver.id}>{driver.full_name}</option>)}</select><small className="field-help">Tu usuario aparece por defecto. Selecciona otro conductor solo cuando corresponda.</small></div><div className="field full"><label>Origen detectado por GPS</label><input required value={form.origin || ''} readOnly placeholder={gpsLoading ? 'Obteniendo GPS…' : 'GPS no disponible'} /><GpsLocationReference point={form.routePoints?.[0]} /></div><div className="field full"><label>Foto del odómetro de salida</label><PhotoSource onChange={event => ocr(event.target.files?.[0])} onStored={storeDeparturePhoto} showPreview /></div><div className="field full"><label>Kilometraje de salida</label><input required type="text" inputMode="decimal" pattern="\d+(?:\.\d+)?" value={form.startKm || ''} onChange={event => change('startKm', normalizeKilometerInput(event.target.value))} placeholder="Escribe el kilometraje que muestra el tablero" /><small className="field-help">La foto es obligatoria y podrás revisarla aquí. Después escribe manualmente el kilometraje que aparece en el tablero.</small></div></div><div className="form-actions"><button type="button" className="secondary" onClick={onClose}>Cancelar</button><button className="primary" disabled={!gpsReady || !photoSelected || !form.driverProfileId || !isPositiveKilometer(form.startKm)}>Confirmar salida</button></div></>}</form></dialog>{!pendingTrip && <EvidenceInjector />}</>;
 }
 
 function ArrivalSimple({ data, driverName = '', driverId = '', onClose, onSave }) {
@@ -2350,6 +2378,7 @@ function ArrivalSimple({ data, driverName = '', driverId = '', onClose, onSave }
       setGpsStatus('Ubicación GPS registrada. Buscando la dirección…');
       let destination = coordinates;
       try { destination = await reverseGeocodeGpsAddress(latitude, longitude, destination); } catch {}
+      destination = withPlusCode(destination, latitude, longitude);
       change('destination', destination);
       setGpsStatus(`Destino GPS registrado con precisión aproximada de ${Math.round(accuracy)} m.`);
     }).catch(error => {
@@ -2516,7 +2545,7 @@ createRoot(document.getElementById('root')).render(<><App /><AppUpdateNotice /><
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
-    const workerVersion = 'v120';
+    const workerVersion = 'v121';
       const workerUrl = `./sw.js?v=${workerVersion}`;
       const previous = await navigator.serviceWorker.getRegistration('./');
       const needsReplacement = Boolean(previous && !previous.active?.scriptURL.includes(`v=${workerVersion}`));

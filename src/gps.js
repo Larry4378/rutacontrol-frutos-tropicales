@@ -234,3 +234,36 @@ export const isGpsPointFresh = (point, now = Date.now()) => {
   const timestamp = Number(point?.timestamp || Date.parse(point?.at || ''));
   return Number.isFinite(timestamp) && now - timestamp >= 0 && now - timestamp <= GPS_LIVE_STALE_AFTER_MS;
 };
+
+// Plus Code (Open Location Code): el código abierto que Google Maps muestra en
+// lugares sin dirección, p. ej. "67Q2XQ9C+XR". Se calcula aquí sin internet ni
+// cuenta; pegado en Google Maps lleva al mismo punto (celda de unos 14 m).
+const PLUS_CODE_ALPHABET = '23456789CFGHJMPQRVWX';
+export const encodePlusCode = (lat, lng) => {
+  const latitude = Number(lat);
+  const longitude = Number(lng);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return '';
+  // 5 pares de dígitos en base 20: la celda final mide 1/8000 de grado.
+  const scale = 8000;
+  const clampedLat = Math.min(Math.max(latitude, -90), 90);
+  const normalizedLng = ((longitude + 180) % 360 + 360) % 360;
+  let latValue = Math.floor(Math.round((clampedLat + 90) * scale * 1e6) / 1e6);
+  let lngValue = Math.floor(Math.round(normalizedLng * scale * 1e6) / 1e6);
+  latValue = Math.min(latValue, 180 * scale - 1);
+  let code = '';
+  for (let pair = 0; pair < 5; pair += 1) {
+    code = PLUS_CODE_ALPHABET[latValue % 20] + PLUS_CODE_ALPHABET[lngValue % 20] + code;
+    latValue = Math.floor(latValue / 20);
+    lngValue = Math.floor(lngValue / 20);
+  }
+  return `${code.slice(0, 8)}+${code.slice(8)}`;
+};
+
+// Agrega el Plus Code a la dirección para ubicar el punto aunque no tenga nombre.
+export const withPlusCode = (address, lat, lng) => {
+  const code = encodePlusCode(lat, lng);
+  if (!code) return address || '';
+  const text = String(address || '').trim();
+  if (text.includes(code)) return text;
+  return text ? `${text} · ${code}` : code;
+};

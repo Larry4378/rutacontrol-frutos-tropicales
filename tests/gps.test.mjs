@@ -249,3 +249,19 @@ test('si el servicio sigue fallando se conserva el error y quedan las coordenada
   await assert.rejects(reverseGeocodeGpsAddress(-5.03, -80.64, '', async () => { calls += 1; return { ok: false, status: 503 }; }, { retries: 2, retryDelayMs: 1 }));
   assert.equal(calls, 3);
 });
+
+test('calcula el Plus Code igual que Google Maps', async () => {
+  const { encodePlusCode, withPlusCode } = await import('../src/gps.js');
+  // Vectores de prueba oficiales de Open Location Code.
+  assert.equal(encodePlusCode(20.3700625, 2.7821875), '7FG49QCJ+2V');
+  assert.equal(encodePlusCode(47.0000625, 8.0000625), '8FVC2222+22');
+  assert.equal(encodePlusCode(-41.2730625, 174.7859375), '4VCPPQGP+Q9');
+  assert.equal(encodePlusCode('x', 1), '');
+  // Punto de llegada reportado en Piura.
+  const code = encodePlusCode(-5.031406, -80.640965);
+  assert.equal(code, '666XX995+CJ');
+  assert.match(code, /^[23456789CFGHJMPQRVWX]{8}\+[23456789CFGHJMPQRVWX]{2}$/);
+  assert.equal(withPlusCode('San Juan de Curumuy, Piura, Perú', -5.031406, -80.640965), `San Juan de Curumuy, Piura, Perú · ${code}`);
+  assert.equal(withPlusCode(`Piura · ${code}`, -5.031406, -80.640965), `Piura · ${code}`);
+  assert.equal(withPlusCode('', -5.031406, -80.640965), code);
+});
