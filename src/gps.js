@@ -13,10 +13,15 @@ export const formatGpsAddress = (place, fallback = '') => {
   const address = place?.address || {};
   const road = address.road || address.pedestrian || address.residential || address.footway || address.cycleway;
   const roadWithNumber = road && address.house_number ? `${road} ${address.house_number}` : road;
+  // Caserío, centro poblado o pueblo: OpenStreetMap lo devuelve junto con la
+  // ciudad (p. ej. "San Juan de Curumuy" dentro de "Piura") y antes se perdía.
+  const settlement = address.hamlet || address.village || address.town || address.isolated_dwelling;
+  // Sin calle con nombre, el barrio o un lugar conocido es la mejor referencia.
+  const nearby = road ? '' : (place?.name || address.neighbourhood || address.suburb || address.quarter || address.city_district);
   const locality = address.city || address.town || address.village || address.municipality || address.county;
   const region = address.state || address.region;
   const country = address.country || '';
-  const parts = [roadWithNumber, locality, region, country].filter(Boolean).map(value => String(value).trim());
+  const parts = [roadWithNumber, nearby, settlement, locality, region, country].filter(Boolean).map(value => String(value).trim());
   const unique = parts.filter((value, index) => parts.findIndex(item => item.toLowerCase() === value.toLowerCase()) === index);
   return unique.length ? unique.join(', ') : place?.display_name || fallback;
 };
@@ -25,15 +30,24 @@ export const formatGpsAddress = (place, fallback = '') => {
 // una geocodificación inversa es orientativo (el mapa puede tener una vía
 // cercana registrada como principal), por eso el formulario conserva siempre
 // las coordenadas como la fuente exacta de la ubicación.
-export const reverseGeocodeGpsAddress = async (latitude, longitude, fallback = '', fetchImpl = globalThis.fetch) => {
+export const reverseGeocodeGpsAddress = async (latitude, longitude, fallback = '', fetchImpl = globalThis.fetch, { retries = 2, retryDelayMs = 1500 } = {}) => {
   if (typeof fetchImpl !== 'function') return fallback;
   const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=es&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`;
-  const response = await fetchImpl(url, {
-    headers: { Accept: 'application/json' },
-  });
-  if (!response?.ok) throw new Error(`No se pudo consultar la dirección (${response?.status || 'sin respuesta'}).`);
-  const place = await response.json();
-  return formatGpsAddress(place, fallback);
+  // El servicio gratuito a veces responde lento o con error por exceso de
+  // consultas: se reintenta antes de dejar solo las coordenadas.
+  let lastError = null;
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    if (attempt > 0) await new Promise(resolve => globalThis.setTimeout(resolve, retryDelayMs * attempt));
+    try {
+      const response = await fetchImpl(url, { headers: { Accept: 'application/json' } });
+      if (!response?.ok) throw new Error(`No se pudo consultar la dirección (${response?.status || 'sin respuesta'}).`);
+      const place = await response.json();
+      return formatGpsAddress(place, fallback);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
 };
 
 export const formatGpsCoordinates = ({ lat, lng, accuracy } = {}) => {

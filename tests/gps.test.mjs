@@ -216,3 +216,36 @@ test('distingue una ubicación en vivo de una posición atrasada', () => {
   assert.equal(isGpsPointFresh({ timestamp: now - 3_000 }, now), true);
   assert.equal(isGpsPointFresh({ timestamp: now - 30_000 }, now), false);
 });
+
+test('muestra el caserío o centro poblado cuando no hay calle con nombre', () => {
+  // Respuesta real de OpenStreetMap para -5.031406, -80.640965 (llegada en Piura).
+  const address = formatGpsAddress({
+    category: 'highway', type: 'unclassified', name: '',
+    address: { village: 'San Juan de Curumuy', city: 'Piura', region: 'Piura', state: 'Piura', country: 'Perú' },
+    display_name: 'San Juan de Curumuy, Piura, Perú',
+  });
+  assert.equal(address, 'San Juan de Curumuy, Piura, Perú');
+});
+
+test('sin calle usa el barrio o el lugar conocido como referencia', () => {
+  assert.equal(formatGpsAddress({ address: { neighbourhood: 'Los Algarrobos', city: 'Piura', country: 'Perú' } }), 'Los Algarrobos, Piura, Perú');
+  assert.equal(formatGpsAddress({ name: 'Grifo Primax', address: { suburb: 'Castilla', city: 'Piura', country: 'Perú' } }), 'Grifo Primax, Piura, Perú');
+  assert.equal(formatGpsAddress({ address: { road: 'Carretera Piura-Chulucanas', village: 'Tambogrande', city: 'Piura', country: 'Perú' } }), 'Carretera Piura-Chulucanas, Tambogrande, Piura, Perú');
+});
+
+test('reintenta la dirección si el servicio falla la primera vez', async () => {
+  let calls = 0;
+  const address = await reverseGeocodeGpsAddress(-5.03, -80.64, 'GPS: -5.03, -80.64', async () => {
+    calls += 1;
+    if (calls === 1) return { ok: false, status: 429 };
+    return { ok: true, async json() { return { address: { village: 'San Juan de Curumuy', city: 'Piura', country: 'Perú' } }; } };
+  }, { retryDelayMs: 1 });
+  assert.equal(calls, 2);
+  assert.equal(address, 'San Juan de Curumuy, Piura, Perú');
+});
+
+test('si el servicio sigue fallando se conserva el error y quedan las coordenadas', async () => {
+  let calls = 0;
+  await assert.rejects(reverseGeocodeGpsAddress(-5.03, -80.64, '', async () => { calls += 1; return { ok: false, status: 503 }; }, { retries: 2, retryDelayMs: 1 }));
+  assert.equal(calls, 3);
+});
