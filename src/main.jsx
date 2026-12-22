@@ -2171,35 +2171,10 @@ function GpsLocationReference({ point }) {
   if (!url) return null;
   const plusCode = encodePlusCode(point.lat, point.lng);
   return <div className="gps-location-reference">
-    <GpsPinMap point={point} />
     <small className="gps-coordinate-note">Punto GPS exacto: {formatGpsCoordinates(point)}</small>
     {plusCode && <small className="gps-plus-code">Código de ubicación (Google): <b>{plusCode}</b></small>}
     <a className="gps-map-link" href={url} target="_blank" rel="noreferrer">Ver en Google Maps ↗</a>
   </div>;
-}
-
-// Mapa pequeño con un pin en el punto GPS del formulario (OpenStreetMap, sin costo).
-function GpsPinMap({ point }) {
-  const element = useRef(null);
-  const map = useRef(null);
-  const marker = useRef(null);
-  const lat = Number(point?.lat);
-  const lng = Number(point?.lng);
-  const accuracy = Number(point?.accuracy);
-  useEffect(() => {
-    if (!element.current || !Number.isFinite(lat) || !Number.isFinite(lng)) return undefined;
-    if (!map.current) {
-      map.current = L.map(element.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, tap: false });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxNativeZoom: 19, maxZoom: 20 }).addTo(map.current);
-      marker.current = L.marker([lat, lng], { icon: L.divIcon({ className: 'gps-pin-icon', html: '<span></span>', iconSize: [30, 40], iconAnchor: [15, 38] }) }).addTo(map.current);
-    }
-    marker.current.setLatLng([lat, lng]);
-    map.current.setView([lat, lng], Number.isFinite(accuracy) && accuracy > 60 ? 16 : 17);
-    const timer = window.setTimeout(() => map.current?.invalidateSize({ pan: false }), 200);
-    return () => window.clearTimeout(timer);
-  }, [lat, lng, accuracy]);
-  useEffect(() => () => { map.current?.remove(); map.current = null; marker.current = null; }, []);
-  return <div ref={element} className="gps-pin-map" role="img" aria-label="Mapa con la ubicación GPS registrada" />;
 }
 
 function DepartureGpsRequired({ data, drivers = [], driverName = '', driverId = '', assignedVehicleId = '', assignedVehicleLabel = '', onClose, onSave }) {
@@ -2545,7 +2520,7 @@ createRoot(document.getElementById('root')).render(<><App /><AppUpdateNotice /><
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
-    const workerVersion = 'v121';
+    const workerVersion = 'v122';
       const workerUrl = `./sw.js?v=${workerVersion}`;
       const previous = await navigator.serviceWorker.getRegistration('./');
       const needsReplacement = Boolean(previous && !previous.active?.scriptURL.includes(`v=${workerVersion}`));
