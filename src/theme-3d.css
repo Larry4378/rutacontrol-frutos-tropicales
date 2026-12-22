@@ -255,9 +255,6 @@ th{background:linear-gradient(180deg,#f8fbf3,#eef5e6);box-shadow:inset 0 -1px 0 
 .app-update-button:active{transform:translateY(3px);box-shadow:0 1px 0 #c99a12}
 @media(min-width:700px){.app-update-notice{left:auto;right:20px;max-width:380px}}
 
-/* Mapa con pin del punto GPS en salida y llegada */
-.gps-location-reference .gps-pin-map{flex:0 0 100%;width:100%;height:190px;border-radius:16px;overflow:hidden;margin:6px 0 2px;border:1px solid #cfe2c3;box-shadow:inset 0 2px 6px rgba(13,51,39,.12),0 6px 14px rgba(13,51,39,.12);z-index:0}
+/* Código de ubicación (Plus Code) en salida y llegada */
 .gps-location-reference .gps-plus-code{flex-basis:100%;color:#2c5a3f}
 .gps-location-reference .gps-plus-code b{font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em;color:#0d3327}
-.gps-pin-icon span{position:absolute;left:3px;top:0;width:24px;height:24px;border-radius:50% 50% 50% 0;background:linear-gradient(145deg,#ff7a5c,#d7381f);transform:rotate(-45deg);box-shadow:0 4px 8px rgba(0,0,0,.35);border:3px solid #fff}
-.gps-pin-icon span::after{content:'';position:absolute;left:6px;top:6px;width:6px;height:6px;border-radius:50%;background:#fff}
