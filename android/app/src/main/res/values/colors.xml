@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Verde de Frutos Tropicales para el arranque de la app (evita la pantalla blanca). -->
+    <color name="brand_green">#17633C</color>
+</resources>

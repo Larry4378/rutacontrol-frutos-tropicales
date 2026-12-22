@@ -1,6 +1,6 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2",
+  "versionCode": 4,
+  "versionName": "1.3",
   "apkUrl": "https://github.com/Larry4378/rutacontrol-frutos-tropicales/releases/latest/download/FTP-ODOMETRO.apk",
-  "notes": "Ícono 3D nuevo y actualizaciones automáticas de pantallas."
+  "notes": "Inicio en verde con el ícono 3D, sin pantalla blanca."
 }
